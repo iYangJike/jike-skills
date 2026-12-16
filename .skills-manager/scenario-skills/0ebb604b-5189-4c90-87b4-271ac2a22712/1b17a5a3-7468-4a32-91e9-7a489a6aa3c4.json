@@ -12,6 +12,7 @@
     "deepseek_harness": true,
     "gemini_cli": true,
     "github_copilot": true,
+    "grok": true,
     "hermes": true,
     "opencode": true
   }

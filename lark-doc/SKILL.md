@@ -16,6 +16,17 @@ metadata:
 
 **身份：文档操作推荐显式指定 `--as user`。**
 
+**归属铁律（创建类操作）**：`--as bot` 创建的文档，owner 恒为应用本身，会困在应用空间，用户在「我的文档库」「与我共享」都看不到。因此：
+
+1. 默认用 `--as user` 创建（owner 即用户，天然落在其「我的文档库」）；需要指定位置时加 `--parent-position my_library`。
+2. 创建成功后立刻把 bot 加为 full_access 协作者，保证用户没有登录态时 bot 仍能读写：
+   `lark-cli drive +member-add --token <token> --type docx --member-type appid --member-id <app_id> --perm full_access --as user --yes`
+   （实测：bot 非协作者时，因文档默认 tenant_readable 可读，但写入报 981004 forbidden；加为 full_access 后可写。）
+3. 仅当场景强制要求应用身份时用 `--as bot`，且创建成功后必须立刻转移 owner：
+   `lark-cli drive permission.members transfer_owner --token <token> --type docx --data '{"member_type":"openid","member_id":"<用户open_id>","remove_old_owner":false}' --as bot --yes`
+   （`remove_old_owner=false` 会保留 bot 的 full_access，后续读写不受用户登录态影响。）
+4. 不要把"加为协作者"当成归属方案：`member-add` 只让文档出现在「与我共享」，owner 仍是应用；要真正归属用户必须 `transfer_owner`。
+
 **本地文件引用统一遵循文件访问权限：CWD 内优先使用 `@./相对路径`，其他目录使用 `@绝对路径`。XML 内的相对资源路径先查 CWD；仅文件不存在时再查源 XML 文件所在目录，同名文件以 CWD 为准。内联内容、stdin、在线文档没有源文件目录，不执行回退。**
 
 ### 文档内容
